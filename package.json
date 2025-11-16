@@ -1,0 +1,24 @@
+{
+  "name": "ai-ticket-generator",
+  "version": "1.0.0",
+  "description": "AI-powered Jira ticket generator from unstructured text",
+  "main": "src/index.js",
+  "scripts": {
+    "deploy": "forge deploy",
+    "install:forge": "forge install",
+    "tunnel": "forge tunnel",
+    "lint": "eslint src/"
+  },
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "@forge/api": "^3.0.0",
+    "@forge/resolver": "^1.5.0",
+    "@forge/ui": "^1.0.0",
+    "openai": "^4.20.0"
+  },
+  "devDependencies": {
+    "@forge/cli": "^6.0.0",
+    "eslint": "^8.0.0"
+  }
+}

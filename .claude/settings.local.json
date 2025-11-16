@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(chmod:*)",
+      "Bash(source load-env.sh:*)",
+      "Bash(forge whoami:*)",
+      "Bash(npm install:*)",
+      "Bash(forge variables set:*)",
+      "Bash(forge register:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm run deploy:*)",
+      "Bash(forge deploy:*)",
+      "Bash(uuidgen:*)",
+      "Bash(forge:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

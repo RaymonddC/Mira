@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>AI Ticket Generator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            padding: 20px;
+            margin: 0;
+        }
+        h2 { color: #172B4D; margin: 0 0 10px 0; }
+        .status {
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 3px;
+            display: none;
+        }
+        .status.show { display: block; }
+        .status.success { background: #E3FCEF; border: 1px solid #36B37E; color: #006644; }
+        .status.error { background: #FFEBE6; border: 1px solid #DE350B; color: #BF2600; }
+        button {
+            background: #0052CC;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover { background: #0065FF; }
+        button:disabled { background: #CCC; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <h2>🎉 AI Ticket Generator</h2>
+    <p style="color: #6B778C; margin-bottom: 20px;">Simple working version - UI Kit 2</p>
+
+    <button id="testBtn" onclick="testConnection()">Test Connection</button>
+
+    <div id="status" class="status"></div>
+
+    <script src="https://unpkg.com/@forge/bridge@3.0.0/out/bridge.umd.js"></script>
+    <script>
+        console.log('Simple HTML loaded');
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status show ' + type;
+        }
+
+        async function testConnection() {
+            const btn = document.getElementById('testBtn');
+            btn.disabled = true;
+            btn.textContent = 'Testing...';
+            showStatus('Testing backend connection...', '');
+
+            try {
+                if (typeof window.ForgeBridge === 'undefined') {
+                    throw new Error('Forge Bridge not loaded');
+                }
+
+                const { invoke } = window.ForgeBridge;
+                const result = await invoke('getProjects', {});
+
+                if (result.success && result.projects) {
+                    showStatus('✓ Success! Found ' + result.projects.length + ' projects', 'success');
+                } else {
+                    showStatus('✓ Connected but no projects found', 'success');
+                }
+            } catch (err) {
+                console.error('Error:', err);
+                showStatus('✗ Error: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Test Connection';
+            }
+        }
+
+        console.log('Simple HTML scripts loaded');
+    </script>
+</body>
+</html>

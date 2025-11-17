@@ -11,7 +11,11 @@
       "Bash(npm run deploy:*)",
       "Bash(forge deploy:*)",
       "Bash(uuidgen:*)",
-      "Bash(forge:*)"
+      "Bash(forge:*)",
+      "Bash(export FORGE_EMAIL=\"raymondchrisandy@gmail.com\")",
+      "Bash(npm view:*)",
+      "WebFetch(domain:developer.atlassian.com)",
+      "WebSearch"
     ],
     "deny": [],
     "ask": []

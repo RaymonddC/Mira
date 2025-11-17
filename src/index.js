@@ -1,15 +1,8 @@
-import Resolver from '@forge/resolver';
+import { handler as aiHandler } from './ai-handler';
+import { handler as jiraHandler } from './jira-handler';
 
-const resolver = new Resolver();
-
-resolver.define('getText', (req) => {
-  console.log('getText called');
-  return { success: true };
-});
-
-resolver.define('getProjects', async (req) => {
-  console.log('getProjects called');
-  return { success: true, projects: [] };
-});
-
-export const handler = resolver.getDefinitions();
+// Merge all resolver definitions
+export const handler = {
+  ...aiHandler,
+  ...jiraHandler
+};

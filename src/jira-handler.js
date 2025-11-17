@@ -14,45 +14,43 @@ resolver.define('createIssue', async ({ payload, context }) => {
   if (!ticketData || !projectKey) {
     return {
       success: false,
-      error: 'Ticket data and project key are required'
+      error: 'Ticket data and project key are required',
     };
   }
 
   try {
     // Format acceptance criteria as description section
     const acceptanceCriteria = ticketData.acceptanceCriteria || [];
-    const criteriaText = acceptanceCriteria.length > 0
-      ? '\n\nh3. Acceptance Criteria\n' + acceptanceCriteria.map(c => `* ${c}`).join('\n')
-      : '';
+    const criteriaText = acceptanceCriteria.length > 0 ? '\n\nh3. Acceptance Criteria\n' + acceptanceCriteria.map((c) => `* ${c}`).join('\n') : '';
 
     const fullDescription = `${ticketData.description}${criteriaText}`;
 
     // Map priority names to Jira priority IDs
     const priorityMap = {
-      'Highest': '1',
-      'High': '2',
-      'Medium': '3',
-      'Low': '4',
-      'Lowest': '5'
+      Highest: '1',
+      High: '2',
+      Medium: '3',
+      Low: '4',
+      Lowest: '5',
     };
 
     const issuePayload = {
       fields: {
         project: {
-          key: projectKey
+          key: projectKey,
         },
         summary: ticketData.title,
         description: fullDescription,
         issuetype: {
-          id: issueTypeId || '10001' // Default to Story
-        }
-      }
+          id: issueTypeId || '10001', // Default to Story
+        },
+      },
     };
 
     // Add optional fields
     if (ticketData.priority && priorityMap[ticketData.priority]) {
       issuePayload.fields.priority = {
-        id: priorityMap[ticketData.priority]
+        id: priorityMap[ticketData.priority],
       };
     }
 
@@ -70,10 +68,10 @@ resolver.define('createIssue', async ({ payload, context }) => {
     const response = await api.asApp().requestJira('/rest/api/3/issue', {
       method: 'POST',
       headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(issuePayload)
+      body: JSON.stringify(issuePayload),
     });
 
     if (!response.ok) {
@@ -87,13 +85,13 @@ resolver.define('createIssue', async ({ payload, context }) => {
       success: true,
       issueKey: createdIssue.key,
       issueId: createdIssue.id,
-      issueUrl: `${context.siteUrl}/browse/${createdIssue.key}`
+      issueUrl: `${context.siteUrl}/browse/${createdIssue.key}`,
     };
   } catch (error) {
     console.error('Error creating issue:', error);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 });
@@ -106,8 +104,8 @@ resolver.define('getProjects', async () => {
     const response = await api.asApp().requestJira('/rest/api/3/project', {
       method: 'GET',
       headers: {
-        'Accept': 'application/json'
-      }
+        Accept: 'application/json',
+      },
     });
 
     if (!response.ok) {
@@ -118,18 +116,18 @@ resolver.define('getProjects', async () => {
 
     return {
       success: true,
-      projects: projects.map(p => ({
+      projects: projects.map((p) => ({
         key: p.key,
         name: p.name,
-        id: p.id
-      }))
+        id: p.id,
+      })),
     };
   } catch (error) {
     console.error('Error fetching projects:', error);
     return {
       success: false,
       error: error.message,
-      projects: []
+      projects: [],
     };
   }
 });
@@ -144,8 +142,8 @@ resolver.define('getIssueTypes', async ({ payload }) => {
     const response = await api.asApp().requestJira(`/rest/api/3/project/${projectKey}`, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json'
-      }
+        Accept: 'application/json',
+      },
     });
 
     if (!response.ok) {
@@ -156,20 +154,20 @@ resolver.define('getIssueTypes', async ({ payload }) => {
 
     return {
       success: true,
-      issueTypes: project.issueTypes.map(it => ({
+      issueTypes: project.issueTypes.map((it) => ({
         id: it.id,
         name: it.name,
-        iconUrl: it.iconUrl
-      }))
+        iconUrl: it.iconUrl,
+      })),
     };
   } catch (error) {
     console.error('Error fetching issue types:', error);
     return {
       success: false,
       error: error.message,
-      issueTypes: []
+      issueTypes: [],
     };
   }
 });
 
-export const createIssue = resolver.getDefinitions();
+export const handler = resolver.getDefinitions();

@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import ForgeReconciler, { Text, Form, TextArea, Select, Button, Strong, Em, Code, Fragment, useProductContext, invoke } from '@forge/react';
-import { view } from '@forge/bridge';
+﻿import React, { useState, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { invoke } from '@forge/bridge';
 
 const App = () => {
-  const context = useProductContext();
   const [inputText, setInputText] = useState('');
   const [selectedProject, setSelectedProject] = useState('');
   const [selectedIssueType, setSelectedIssueType] = useState('');
@@ -57,7 +56,8 @@ const App = () => {
     }
   };
 
-  const handleGenerateTicket = async () => {
+  const handleGenerateTicket = async (e) => {
+    e.preventDefault();
     setError(null);
     setSuccess(null);
     setGeneratedTicket(null);
@@ -89,7 +89,8 @@ const App = () => {
     }
   };
 
-  const handleCreateIssue = async () => {
+  const handleCreateIssue = async (e) => {
+    e.preventDefault();
     setError(null);
     setSuccess(null);
 
@@ -167,158 +168,208 @@ Product Manager`
   };
 
   return (
-    <Fragment>
-      <Text>
-        <Strong>AI Ticket Generator</Strong>
-      </Text>
-      <Text>
-        <Em>Transform unstructured text into structured Jira tickets using AI</Em>
-      </Text>
+    <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
+      <h2>AI Ticket Generator</h2>
+      <p style={{ fontStyle: 'italic', color: '#666' }}>
+        Transform unstructured text into structured Jira tickets using AI
+      </p>
 
-      <Form onSubmit={handleGenerateTicket}>
-        <Select
-          label="AI Provider"
-          name="aiProvider"
-          value={aiProvider}
-          onChange={(value) => setAiProvider(value)}
+      <form onSubmit={handleGenerateTicket}>
+        <div style={{ marginBottom: '15px' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+            AI Provider
+          </label>
+          <select
+            value={aiProvider}
+            onChange={(e) => setAiProvider(e.target.value)}
+            style={{ width: '100%', padding: '8px', fontSize: '14px' }}
+          >
+            <option value="openai">OpenAI GPT-4</option>
+            <option value="claude">Claude 3.5 Sonnet</option>
+          </select>
+        </div>
+
+        <div style={{ marginBottom: '15px' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+            Input Text *
+          </label>
+          <textarea
+            placeholder="Paste meeting notes, chat logs, emails, or any unstructured text here..."
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            required
+            style={{
+              width: '100%',
+              minHeight: '150px',
+              padding: '8px',
+              fontSize: '14px',
+              fontFamily: 'monospace'
+            }}
+          />
+        </div>
+
+        <div style={{ marginBottom: '15px' }}>
+          <strong>Try sample text:</strong>
+          <div style={{ marginTop: '5px' }}>
+            <button
+              type="button"
+              onClick={() => setInputText(sampleTexts.meeting)}
+              style={{ marginRight: '10px', padding: '5px 10px', cursor: 'pointer' }}
+            >
+              Meeting Notes
+            </button>
+            <button
+              type="button"
+              onClick={() => setInputText(sampleTexts.chat)}
+              style={{ marginRight: '10px', padding: '5px 10px', cursor: 'pointer' }}
+            >
+              Chat Log
+            </button>
+            <button
+              type="button"
+              onClick={() => setInputText(sampleTexts.email)}
+              style={{ padding: '5px 10px', cursor: 'pointer' }}
+            >
+              Email
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isGenerating || !inputText.trim()}
+          style={{
+            padding: '10px 20px',
+            backgroundColor: isGenerating || !inputText.trim() ? '#ccc' : '#0052CC',
+            color: 'white',
+            border: 'none',
+            borderRadius: '3px',
+            cursor: isGenerating || !inputText.trim() ? 'not-allowed' : 'pointer',
+            fontSize: '14px',
+            fontWeight: 'bold'
+          }}
         >
-          <option value="openai">OpenAI GPT-4</option>
-          <option value="claude">Claude 3.5 Sonnet</option>
-        </Select>
-
-        <TextArea
-          label="Input Text"
-          name="inputText"
-          placeholder="Paste meeting notes, chat logs, emails, or any unstructured text here..."
-          value={inputText}
-          onChange={(value) => setInputText(value)}
-          isRequired
-        />
-
-        <Text>
-          <Strong>Try sample text:</Strong>
-        </Text>
-        <Button
-          text="Meeting Notes"
-          onClick={() => setInputText(sampleTexts.meeting)}
-        />
-        <Button
-          text="Chat Log"
-          onClick={() => setInputText(sampleTexts.chat)}
-        />
-        <Button
-          text="Email"
-          onClick={() => setInputText(sampleTexts.email)}
-        />
-
-        <Button
-          text={isGenerating ? 'Generating...' : 'Generate Ticket with AI'}
-          appearance="primary"
-          isDisabled={isGenerating || !inputText.trim()}
-        />
-      </Form>
+          {isGenerating ? 'Generating...' : 'Generate Ticket with AI'}
+        </button>
+      </form>
 
       {error && (
-        <Text>
-          <Strong>Error: </Strong>{error}
-        </Text>
+        <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#ffebee', border: '1px solid #f44336', borderRadius: '3px' }}>
+          <strong>Error:</strong> {error}
+        </div>
       )}
 
       {success && (
-        <Text>
-          <Strong>Success: </Strong>{success}
-        </Text>
+        <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#e8f5e9', border: '1px solid #4caf50', borderRadius: '3px' }}>
+          <strong>Success:</strong> {success}
+        </div>
       )}
 
       {generatedTicket && (
-        <Fragment>
-          <Text>
-            <Strong>Generated Ticket Preview</Strong>
-          </Text>
+        <div style={{ marginTop: '20px', border: '1px solid #ddd', padding: '15px', borderRadius: '3px', backgroundColor: '#f9f9f9' }}>
+          <h3>Generated Ticket Preview</h3>
 
-          <Text>
-            <Strong>Title:</Strong> {generatedTicket.title}
-          </Text>
+          <div style={{ marginBottom: '10px' }}>
+            <strong>Title:</strong> {generatedTicket.title}
+          </div>
 
-          <Text>
-            <Strong>Issue Type:</Strong> {generatedTicket.issueType}
-          </Text>
+          <div style={{ marginBottom: '10px' }}>
+            <strong>Issue Type:</strong> {generatedTicket.issueType}
+          </div>
 
-          <Text>
-            <Strong>Priority:</Strong> {generatedTicket.priority}
-          </Text>
+          <div style={{ marginBottom: '10px' }}>
+            <strong>Priority:</strong> {generatedTicket.priority}
+          </div>
 
-          <Text>
-            <Strong>Description:</Strong>
-          </Text>
-          <Code text={generatedTicket.description} />
+          <div style={{ marginBottom: '10px' }}>
+            <strong>Description:</strong>
+            <pre style={{ backgroundColor: '#f5f5f5', padding: '10px', borderRadius: '3px', overflow: 'auto' }}>
+              {generatedTicket.description}
+            </pre>
+          </div>
 
           {generatedTicket.acceptanceCriteria && generatedTicket.acceptanceCriteria.length > 0 && (
-            <Fragment>
-              <Text>
-                <Strong>Acceptance Criteria:</Strong>
-              </Text>
-              {generatedTicket.acceptanceCriteria.map((criteria, index) => (
-                <Text key={index}>• {criteria}</Text>
-              ))}
-            </Fragment>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Acceptance Criteria:</strong>
+              <ul>
+                {generatedTicket.acceptanceCriteria.map((criteria, index) => (
+                  <li key={index}>{criteria}</li>
+                ))}
+              </ul>
+            </div>
           )}
 
           {generatedTicket.labels && generatedTicket.labels.length > 0 && (
-            <Text>
-              <Strong>Labels:</Strong> {generatedTicket.labels.join(', ')}
-            </Text>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Labels:</strong> {generatedTicket.labels.join(', ')}
+            </div>
           )}
 
           {generatedTicket.estimatedStoryPoints && (
-            <Text>
-              <Strong>Estimated Story Points:</Strong> {generatedTicket.estimatedStoryPoints}
-            </Text>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Estimated Story Points:</strong> {generatedTicket.estimatedStoryPoints}
+            </div>
           )}
 
-          <Form onSubmit={handleCreateIssue}>
-            <Select
-              label="Project"
-              name="project"
-              value={selectedProject}
-              onChange={(value) => setSelectedProject(value)}
-              isRequired
-            >
-              {projects.map(project => (
-                <option key={project.key} value={project.key}>
-                  {project.name} ({project.key})
-                </option>
-              ))}
-            </Select>
+          <form onSubmit={handleCreateIssue} style={{ marginTop: '20px', borderTop: '1px solid #ddd', paddingTop: '15px' }}>
+            <div style={{ marginBottom: '15px' }}>
+              <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+                Project *
+              </label>
+              <select
+                value={selectedProject}
+                onChange={(e) => setSelectedProject(e.target.value)}
+                required
+                style={{ width: '100%', padding: '8px', fontSize: '14px' }}
+              >
+                {projects.map(project => (
+                  <option key={project.key} value={project.key}>
+                    {project.name} ({project.key})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            <Select
-              label="Issue Type"
-              name="issueType"
-              value={selectedIssueType}
-              onChange={(value) => setSelectedIssueType(value)}
-              isRequired
-            >
-              {issueTypes.map(issueType => (
-                <option key={issueType.id} value={issueType.id}>
-                  {issueType.name}
-                </option>
-              ))}
-            </Select>
+            <div style={{ marginBottom: '15px' }}>
+              <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+                Issue Type *
+              </label>
+              <select
+                value={selectedIssueType}
+                onChange={(e) => setSelectedIssueType(e.target.value)}
+                required
+                style={{ width: '100%', padding: '8px', fontSize: '14px' }}
+              >
+                {issueTypes.map(issueType => (
+                  <option key={issueType.id} value={issueType.id}>
+                    {issueType.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            <Button
-              text={isCreating ? 'Creating...' : 'Create Jira Issue'}
-              appearance="primary"
-              isDisabled={isCreating || !selectedProject || !selectedIssueType}
-            />
-          </Form>
-        </Fragment>
+            <button
+              type="submit"
+              disabled={isCreating || !selectedProject || !selectedIssueType}
+              style={{
+                padding: '10px 20px',
+                backgroundColor: isCreating || !selectedProject || !selectedIssueType ? '#ccc' : '#0052CC',
+                color: 'white',
+                border: 'none',
+                borderRadius: '3px',
+                cursor: isCreating || !selectedProject || !selectedIssueType ? 'not-allowed' : 'pointer',
+                fontSize: '14px',
+                fontWeight: 'bold'
+              }}
+            >
+              {isCreating ? 'Creating...' : 'Create Jira Issue'}
+            </button>
+          </form>
+        </div>
       )}
-    </Fragment>
+    </div>
   );
 };
 
-ForgeReconciler.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+const root = createRoot(document.getElementById('root'));
+root.render(<App />);

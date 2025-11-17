@@ -1,40 +1,30 @@
 modules:
+  function:
+    - key: resolver
+      handler: index.handler
   jira:issuePanel:
     - key: ai-ticket-generator-panel
       resource: main
       resolver:
         function: resolver
+      render: native
       title: AI Ticket Generator
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
-
   jira:globalPage:
     - key: ai-ticket-generator-page
       resource: main
       resolver:
         function: resolver
+      render: native
       title: AI Ticket Generator
       route: ai-ticket-generator
-
-  function:
-    - key: resolver
-      handler: index.handler
-
-    - key: generate-ticket
-      handler: ai-handler.generateTicket
-
-    - key: create-jira-issue
-      handler: jira-handler.createIssue
-
 resources:
   - key: main
-    path: src/frontend
-
+    path: src/frontend/index.jsx
 app:
   runtime:
     name: nodejs20.x
   id: ari:cloud:ecosystem::app/6cfd37fe-81cb-431f-9489-a41a1995da5e
-  
-
 permissions:
   scopes:
     - read:jira-work
@@ -43,5 +33,5 @@ permissions:
   external:
     fetch:
       backend:
-        - https://api.openai.com
-        - https://api.anthropic.com
+        - address: https://api.openai.com
+        - address: https://api.anthropic.com

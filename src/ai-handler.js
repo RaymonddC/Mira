@@ -15,7 +15,7 @@ resolver.define('generateTicket', async ({ payload }) => {
   if (!inputText || inputText.trim().length === 0) {
     return {
       success: false,
-      error: 'Input text is required'
+      error: 'Input text is required',
     };
   }
 
@@ -30,13 +30,13 @@ resolver.define('generateTicket', async ({ payload }) => {
 
     return {
       success: true,
-      data: ticketData
+      data: ticketData,
     };
   } catch (error) {
     console.error('Error generating ticket:', error);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 });
@@ -76,23 +76,23 @@ Ensure the response is valid JSON only, no additional text.`;
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`
+      Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
       model: 'gpt-4-turbo-preview',
       messages: [
         {
           role: 'system',
-          content: 'You are a helpful assistant that converts unstructured text into structured Jira tickets. Always respond with valid JSON only.'
+          content: 'You are a helpful assistant that converts unstructured text into structured Jira tickets. Always respond with valid JSON only.',
         },
         {
           role: 'user',
-          content: prompt
-        }
+          content: prompt,
+        },
       ],
       temperature: 0.7,
-      max_tokens: 2000
-    })
+      max_tokens: 2000,
+    }),
   });
 
   if (!response.ok) {
@@ -149,7 +149,7 @@ Return only valid JSON, no additional text.`;
     headers: {
       'Content-Type': 'application/json',
       'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01'
+      'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
       model: 'claude-3-5-sonnet-20241022',
@@ -157,10 +157,10 @@ Return only valid JSON, no additional text.`;
       messages: [
         {
           role: 'user',
-          content: prompt
-        }
-      ]
-    })
+          content: prompt,
+        },
+      ],
+    }),
   });
 
   if (!response.ok) {
@@ -181,4 +181,4 @@ Return only valid JSON, no additional text.`;
   return ticketData;
 }
 
-export const generateTicket = resolver.getDefinitions();
+export const handler = resolver.getDefinitions();
